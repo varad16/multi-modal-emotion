@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Lint + unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+
+      - name: Install system dependencies (libsndfile for librosa/soundfile)
+        run: sudo apt-get update && sudo apt-get install -y libsndfile1
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint (flake8)
+        run: flake8 src train.py evaluate.py infer.py --max-line-length=110 --extend-ignore=E203,W503
+
+      - name: Format check (black)
+        run: black --check src train.py evaluate.py infer.py tests
+
+      - name: Run unit tests
+        # test_text_model.py and any test requiring a HuggingFace download are
+        # marked `network` and skipped here since CI runners don't have HF
+        # Hub access configured by default -- run locally with `pytest -m network`.
+        run: pytest -m "not network" --cov=src --cov-report=term-missing -v
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.python-version }}
+          path: .coverage

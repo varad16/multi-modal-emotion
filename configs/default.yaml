@@ -1,0 +1,43 @@
+# Default experiment configuration. Override any subset of these fields --
+# unspecified fields fall back to the dataclass defaults in src/config.py.
+
+audio:
+  sample_rate: 16000
+  max_duration_sec: 6.0
+  n_mfcc: 40
+  wav2vec2_model_name: facebook/wav2vec2-base-960h
+  use_wav2vec2: true
+  cnn_channels: [64, 128, 256]
+  lstm_hidden_dim: 128
+  lstm_layers: 2
+  attention_dim: 128
+  dropout: 0.3
+
+text:
+  model_name: distilroberta-base
+  max_seq_length: 128
+  classifier_hidden_dim: 256
+  dropout: 0.3
+  freeze_base_layers: 3
+
+fusion:
+  strategy: weighted_late_fusion
+  audio_weight: 0.4
+  text_weight: 0.6
+  meta_classifier: logistic_regression
+
+train:
+  batch_size: 32
+  epochs: 30
+  learning_rate: 2e-5
+  weight_decay: 1e-4
+  warmup_ratio: 0.1
+  early_stopping_patience: 5
+  seed: 42
+  device: cuda
+  grad_clip_norm: 1.0
+  class_balance: true
+
+data_dir: data
+checkpoint_dir: checkpoints
+log_dir: logs

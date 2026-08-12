@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# data & artifacts (large / regeneratable, don't commit)
+data/
+checkpoints/
+logs/
+*.pt
+*.pth
+*.ckpt
+
+.DS_Store
+.idea/
+.vscode/
+.venv/
+venv/

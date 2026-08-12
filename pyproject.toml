@@ -1,0 +1,9 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "network: tests that download pretrained weights from HuggingFace Hub (skipped in default CI)",
+]
+
+[tool.black]
+line-length = 110
